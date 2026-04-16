@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage';
 import VerifyIdentityPage from './pages/VerifyIdentityPage';
 import CreatePasswordPage from './pages/CreatePasswordPage';
 import SuccessPage from './pages/SuccessPage';
+import AdminDashboard from './pages/AdminDashboard'; // Imported the new dashboard
 
 function App() {
   return (
@@ -13,10 +14,13 @@ function App() {
           {/* Default route loads the Login page */}
           <Route path="/" element={<LoginPage />} />
           
-          {/* Other routes load their specific pages */}
+          {/* Authentication flow routes */}
           <Route path="/verify-otp" element={<VerifyIdentityPage />} />
           <Route path="/create-password" element={<CreatePasswordPage />} />
           <Route path="/success" element={<SuccessPage />} />
+          
+          {/* Main application routes */}
+          <Route path="/dashboard" element={<AdminDashboard />} />
         </Routes>
       </div>
     </Router>
