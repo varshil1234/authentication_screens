@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   FiBell, FiSearch, FiChevronDown, FiChevronLeft, FiChevronRight,
   FiEye, FiEdit2, FiTrash2, FiPlus, FiCheckCircle, FiXCircle,
@@ -22,6 +23,7 @@ const initialUsers = [
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState(initialUsers);
+  const navigate = useNavigate(); // Added navigation hook
 
   // Helper function to get initials for the missing avatars
   const getInitials = (name) => {
@@ -55,8 +57,13 @@ const AdminDashboard = () => {
       {/* ================= SIDEBAR ================= */}
       <aside className="hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
         {/* Logo */}
+       {/* Logo */}
         <div className="flex h-20 items-center justify-center border-b border-slate-100 px-6">
-          <img src={logo} alt="OHC Logo" className="h-8 w-auto" />
+          <img 
+            src={logo} 
+            alt="OHC Logo" 
+            className="h-14 w-auto object-contain max-w-full" 
+          />
         </div>
 
         {/* Navigation */}
@@ -212,7 +219,10 @@ const AdminDashboard = () => {
                       <td className="px-6 py-4">{renderStatusBadge(user.status)}</td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3 text-slate-400">
-                          <button className="hover:text-[#21408E]"><FiEye size={16} /></button>
+                          {/* Updated Eye Icon with onClick navigation */}
+                          <button onClick={() => navigate('/user-details')} className="hover:text-[#21408E]">
+                            <FiEye size={16} />
+                          </button>
                           <button className="hover:text-[#21408E]"><FiEdit2 size={16} /></button>
                           <button className="hover:text-red-600"><FiTrash2 size={16} /></button>
                         </div>
