@@ -5,7 +5,9 @@ import VerifyIdentityPage from './pages/VerifyIdentityPage';
 import CreatePasswordPage from './pages/CreatePasswordPage';
 import SuccessPage from './pages/SuccessPage';
 import AdminDashboard from './pages/AdminDashboard';
-import UserDetails from './pages/UserDetails'; // <-- Add this import
+import UserDetails from './pages/UserDetails';
+// Import the new page
+import AddUser from './pages/AddUser'; 
 
 function App() {
   return (
@@ -18,8 +20,10 @@ function App() {
           <Route path="/success" element={<SuccessPage />} />
           
           <Route path="/dashboard" element={<AdminDashboard />} />
-          {/* <-- Add the new route below --> */}
-          <Route path="/user-details" element={<UserDetails />} /> 
+          <Route path="/user-details" element={<UserDetails />} />
+          
+          {/* Add the new route here */}
+          <Route path="/add-user" element={<AddUser />} />
         </Routes>
       </div>
     </Router>

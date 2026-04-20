@@ -6,7 +6,6 @@ import {
   FiGrid, FiUsers, FiUserCheck, FiFileText, FiActivity,
   FiAlertTriangle, FiShield, FiBox, FiFolder, FiPieChart, FiAlertCircle
 } from 'react-icons/fi';
-// Ensure your logo is in the assets folder!
 import logo from '../assets/ohc-logo.svg';
 
 // --- DYNAMIC DUMMY DATA ---
@@ -23,15 +22,49 @@ const initialUsers = [
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState(initialUsers);
-  const navigate = useNavigate(); // Added navigation hook
+  const navigate = useNavigate();
 
-  // Helper function to get initials for the missing avatars
+  // --- FILTER & SEARCH STATES ---
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  
+  // Dropdown toggle states
+  const [showRoleMenu, setShowRoleMenu] = useState(false);
+  const [showStatusMenu, setShowStatusMenu] = useState(false);
+
+  // --- FILTER LOGIC ---
+  const filteredUsers = users.filter((user) => {
+    // 1. Search Logic (Checks name, username, empId, and email)
+    const matchesSearch = 
+      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.empId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase());
+
+    // 2. Role Filter Logic
+    const matchesRole = roleFilter === 'All' || user.role === roleFilter;
+
+    // 3. Status Filter Logic
+    const matchesStatus = statusFilter === 'All' || user.status === statusFilter;
+
+    return matchesSearch && matchesRole && matchesStatus;
+  });
+
+  const handleClearAll = () => {
+    setSearchTerm('');
+    setRoleFilter('All');
+    setStatusFilter('All');
+    setShowRoleMenu(false);
+    setShowStatusMenu(false);
+  };
+
+  // Helper functions for UI styling
   const getInitials = (name) => {
     const parts = name.replace('Dr. ', '').split(' ');
     return parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : parts[0][0];
   };
 
-  // Helper function for Role Badges
   const renderRoleBadge = (role) => {
     switch (role) {
       case 'Doctor': return <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700"><FiUserCheck /> Doctor</span>;
@@ -43,7 +76,6 @@ const AdminDashboard = () => {
     }
   };
 
-  // Helper function for Status Badges
   const renderStatusBadge = (status) => {
     if (status === 'Active') {
       return <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700"><div className="h-2 w-2 rounded-full bg-green-500"></div> Active</span>;
@@ -51,19 +83,17 @@ const AdminDashboard = () => {
     return <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"><FiXCircle /> Inactive</span>;
   };
 
+  // Unassigned user count for the alert banner
+  const unassignedCount = filteredUsers.filter(u => u.role === 'Unassigned').length;
+
   return (
     <div className="flex h-screen w-full bg-[#F4F7FE] font-sans text-slate-800">
       
       {/* ================= SIDEBAR ================= */}
-      <aside className="hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
+      <aside className="hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex flex-shrink-0">
         {/* Logo */}
-       {/* Logo */}
         <div className="flex h-20 items-center justify-center border-b border-slate-100 px-6">
-          <img 
-            src={logo} 
-            alt="OHC Logo" 
-            className="h-14 w-auto object-contain max-w-full" 
-          />
+          <img src={logo} alt="OHC Logo" className="h-14 w-auto object-contain max-w-full" />
         </div>
 
         {/* Navigation */}
@@ -97,7 +127,7 @@ const AdminDashboard = () => {
       <main className="flex flex-1 flex-col overflow-hidden">
         
         {/* Top Header */}
-        <header className="flex h-20 items-center justify-end border-b border-slate-200 bg-white px-8">
+        <header className="flex h-20 items-center justify-end border-b border-slate-200 bg-white px-8 flex-shrink-0">
           <div className="flex items-center gap-6">
             <button className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50">
               <FiBell size={20} />
@@ -124,7 +154,10 @@ const AdminDashboard = () => {
               <h1 className="text-2xl font-bold text-slate-800">User Management</h1>
               <p className="mt-1 text-sm text-slate-500">Manage system users, roles, and account access</p>
             </div>
-            <button className="flex items-center gap-2 rounded-md bg-[#21408E] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1a3375]">
+            <button 
+              onClick={() => navigate('/add-user')}
+              className="flex items-center gap-2 rounded-md bg-[#21408E] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1a3375]"
+            >
               <FiPlus /> Add User
             </button>
           </div>
@@ -132,15 +165,56 @@ const AdminDashboard = () => {
           {/* Action Bar (Filters, Actions, Search) */}
           <div className="mb-4 rounded-t-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-4">
+              
               <div className="flex flex-wrap items-center gap-3">
-                {/* Filters */}
-                <button className="flex items-center gap-2 rounded border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
-                  Roles <FiChevronDown />
-                </button>
-                <button className="flex items-center gap-2 rounded border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
-                  Status <FiChevronDown />
-                </button>
+                {/* Roles Dropdown */}
+                <div className="relative">
+                  <button 
+                    onClick={() => { setShowRoleMenu(!showRoleMenu); setShowStatusMenu(false); }}
+                    className={`flex items-center gap-2 rounded border px-3 py-2 text-sm font-medium transition-colors ${roleFilter !== 'All' ? 'border-[#21408E] bg-[#F0F4FF] text-[#21408E]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    {roleFilter === 'All' ? 'Roles' : roleFilter} <FiChevronDown />
+                  </button>
+                  {showRoleMenu && (
+                    <div className="absolute left-0 top-full z-10 mt-1 w-40 rounded-md border border-slate-200 bg-white py-1 shadow-lg">
+                      {['All', 'Doctor', 'Nurse', 'EHS', 'Management', 'Unassigned'].map(role => (
+                        <div 
+                          key={role} 
+                          onClick={() => { setRoleFilter(role); setShowRoleMenu(false); }}
+                          className="cursor-pointer px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                        >
+                          {role === 'All' ? 'All Roles' : role}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Status Dropdown */}
+                <div className="relative">
+                  <button 
+                    onClick={() => { setShowStatusMenu(!showStatusMenu); setShowRoleMenu(false); }}
+                    className={`flex items-center gap-2 rounded border px-3 py-2 text-sm font-medium transition-colors ${statusFilter !== 'All' ? 'border-[#21408E] bg-[#F0F4FF] text-[#21408E]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    {statusFilter === 'All' ? 'Status' : statusFilter} <FiChevronDown />
+                  </button>
+                  {showStatusMenu && (
+                    <div className="absolute left-0 top-full z-10 mt-1 w-32 rounded-md border border-slate-200 bg-white py-1 shadow-lg">
+                      {['All', 'Active', 'Inactive'].map(status => (
+                        <div 
+                          key={status} 
+                          onClick={() => { setStatusFilter(status); setShowStatusMenu(false); }}
+                          className="cursor-pointer px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                        >
+                          {status === 'All' ? 'All Status' : status}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <div className="h-6 w-px bg-slate-200 mx-1"></div>
+                
                 {/* Bulk Actions */}
                 <button className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
                   <FiUserCheck className="text-slate-400" /> Assign Role
@@ -151,16 +225,25 @@ const AdminDashboard = () => {
                 <button className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
                   <FiXCircle className="text-slate-400" /> Deactivate User
                 </button>
-                <button className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
-                  <FiXCircle /> Clear all
-                </button>
+                
+                {/* Clear All Button */}
+                {(searchTerm || roleFilter !== 'All' || statusFilter !== 'All') && (
+                  <button 
+                    onClick={handleClearAll}
+                    className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                  >
+                    <FiXCircle /> Clear all
+                  </button>
+                )}
               </div>
               
-              {/* Search */}
+              {/* Search Bar */}
               <div className="relative w-64">
                 <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input 
                   type="text" 
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search users...." 
                   className="w-full rounded border border-slate-200 py-2 pl-9 pr-4 text-sm outline-none transition-colors focus:border-[#21408E]"
                 />
@@ -168,16 +251,23 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Unassigned Role Alert */}
-          <div className="mb-4 flex items-center justify-between rounded bg-[#FFF8E6] px-4 py-3 text-sm text-[#B45309] border border-[#FEF3C7]">
-            <div className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#B45309] text-white text-xs font-bold">2</span>
-              <span>users have unassigned roles. Assign role to these users</span>
+          {/* Unassigned Role Alert - Only show if there are unassigned users matching the current filters */}
+          {unassignedCount > 0 && (
+            <div className="mb-4 flex items-center justify-between rounded bg-[#FFF8E6] px-4 py-3 text-sm text-[#B45309] border border-[#FEF3C7]">
+              <div className="flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#B45309] text-white text-xs font-bold">
+                  {unassignedCount}
+                </span>
+                <span>users have unassigned roles. Assign role to these users</span>
+              </div>
+              <button 
+                onClick={() => { setRoleFilter('Unassigned'); setSearchTerm(''); setStatusFilter('All'); }}
+                className="rounded bg-[#21408E] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1a3375]"
+              >
+                View Details
+              </button>
             </div>
-            <button className="rounded bg-[#21408E] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1a3375]">
-              View Details
-            </button>
-          </div>
+          )}
 
           {/* Data Table */}
           <div className="overflow-hidden rounded-b-xl border border-slate-200 bg-white shadow-sm">
@@ -195,55 +285,60 @@ const AdminDashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {users.map((user, index) => (
-                    <tr key={index} className="transition-colors hover:bg-slate-50">
-                      <td className="px-6 py-4"><input type="checkbox" className="rounded border-slate-300" /></td>
-                      <td className="px-6 py-4 font-medium text-slate-800">
-                        {user.id}
-                        <div className="text-xs font-normal text-slate-500">{user.username}</div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          {/* Placeholder Avatar */}
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 font-bold text-slate-600">
-                            {getInitials(user.name)}
+                  {/* Mapping over filteredUsers instead of users */}
+                  {filteredUsers.length > 0 ? (
+                    filteredUsers.map((user, index) => (
+                      <tr key={index} className="transition-colors hover:bg-slate-50">
+                        <td className="px-6 py-4"><input type="checkbox" className="rounded border-slate-300" /></td>
+                        <td className="px-6 py-4 font-medium text-slate-800">
+                          {user.id}
+                          <div className="text-xs font-normal text-slate-500">{user.username}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 font-bold text-slate-600">
+                              {getInitials(user.name)}
+                            </div>
+                            <div>
+                              <div className="font-medium text-slate-800">{user.name}</div>
+                              <div className="text-xs text-slate-500">{user.empId}</div>
+                            </div>
                           </div>
-                          <div>
-                            <div className="font-medium text-slate-800">{user.name}</div>
-                            <div className="text-xs text-slate-500">{user.empId}</div>
+                        </td>
+                        <td className="px-6 py-4">{renderRoleBadge(user.role)}</td>
+                        <td className="px-6 py-4">{user.email}</td>
+                        <td className="px-6 py-4">{renderStatusBadge(user.status)}</td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3 text-slate-400">
+                            <button onClick={() => navigate('/user-details')} className="hover:text-[#21408E]">
+                              <FiEye size={16} />
+                            </button>
+                            <button className="hover:text-[#21408E]"><FiEdit2 size={16} /></button>
+                            <button className="hover:text-red-600"><FiTrash2 size={16} /></button>
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">{renderRoleBadge(user.role)}</td>
-                      <td className="px-6 py-4">{user.email}</td>
-                      <td className="px-6 py-4">{renderStatusBadge(user.status)}</td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3 text-slate-400">
-                          {/* Updated Eye Icon with onClick navigation */}
-                          <button onClick={() => navigate('/user-details')} className="hover:text-[#21408E]">
-                            <FiEye size={16} />
-                          </button>
-                          <button className="hover:text-[#21408E]"><FiEdit2 size={16} /></button>
-                          <button className="hover:text-red-600"><FiTrash2 size={16} /></button>
-                        </div>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="7" className="px-6 py-10 text-center text-slate-500">
+                        No users found matching your search and filter criteria.
                       </td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
             </div>
 
             {/* Pagination Footer */}
             <div className="flex items-center justify-between border-t border-slate-200 bg-white px-6 py-4 text-sm text-slate-500">
-              <div>1-8 of 20 Users</div>
+              <div>
+                {filteredUsers.length > 0 ? `1-${filteredUsers.length} of ${filteredUsers.length} Users` : '0 Users'}
+              </div>
               <div className="flex items-center gap-2">
                 <button className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 hover:bg-slate-50"><FiChevronLeft size={16} /></button>
                 <button className="flex h-8 w-8 items-center justify-center rounded border border-[#21408E] bg-[#F0F4FF] font-medium text-[#21408E]">1</button>
-                <button className="flex h-8 w-8 items-center justify-center rounded hover:bg-slate-50">2</button>
-                <button className="flex h-8 w-8 items-center justify-center rounded hover:bg-slate-50">3</button>
-                <button className="flex h-8 w-8 items-center justify-center rounded hover:bg-slate-50">4</button>
-                <button className="flex h-8 w-8 items-center justify-center rounded hover:bg-slate-50">5</button>
-                <button className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 hover:bg-slate-50"><FiChevronRight size={16} /></button>
+                <button className="flex h-8 w-8 items-center justify-center rounded hover:bg-slate-50"><FiChevronRight size={16} /></button>
               </div>
               <div className="flex items-center gap-2">
                 <select className="rounded border border-slate-200 py-1 pl-2 pr-6 outline-none">
