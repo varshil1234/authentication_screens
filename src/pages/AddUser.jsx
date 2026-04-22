@@ -58,7 +58,7 @@ const AddUser = () => {
           <div className="mb-2 px-2 text-xs font-semibold tracking-wider text-slate-400">OPERATIONS</div>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiUsers size={18} /> Staff & Workforce</a>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiBox size={18} /> Inventory & Assets</a>
-          <a href="#" className="mb-6 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiFolder size={18} /> Documents</a>
+          <a href="/documents" className="mb-6 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#21408E]"><FiFolder size={18} /> Documents</a>
 
           <div className="mb-2 px-2 text-xs font-semibold tracking-wider text-slate-400">INTELLIGENCE</div>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiPieChart size={18} /> Compliance & Reports</a>

@@ -6,8 +6,10 @@ import CreatePasswordPage from './pages/CreatePasswordPage';
 import SuccessPage from './pages/SuccessPage';
 import AdminDashboard from './pages/AdminDashboard';
 import UserDetails from './pages/UserDetails';
-// Import the new page
 import AddUser from './pages/AddUser'; 
+import EditUser from './pages/EditUser'; 
+// Import the new Document Management page
+import DocumentManagement from './pages/DocumentManagement'; 
 
 function App() {
   return (
@@ -21,9 +23,11 @@ function App() {
           
           <Route path="/dashboard" element={<AdminDashboard />} />
           <Route path="/user-details" element={<UserDetails />} />
-          
-          {/* Add the new route here */}
           <Route path="/add-user" element={<AddUser />} />
+          <Route path="/edit-user" element={<EditUser />} />
+          
+          {/* Add the new Documents route here */}
+          <Route path="/documents" element={<DocumentManagement />} />
         </Routes>
       </div>
     </Router>

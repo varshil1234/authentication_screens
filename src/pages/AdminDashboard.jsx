@@ -35,17 +35,13 @@ const AdminDashboard = () => {
 
   // --- FILTER LOGIC ---
   const filteredUsers = users.filter((user) => {
-    // 1. Search Logic (Checks name, username, empId, and email)
     const matchesSearch = 
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.empId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase());
 
-    // 2. Role Filter Logic
     const matchesRole = roleFilter === 'All' || user.role === roleFilter;
-
-    // 3. Status Filter Logic
     const matchesStatus = statusFilter === 'All' || user.status === statusFilter;
 
     return matchesSearch && matchesRole && matchesStatus;
@@ -83,7 +79,6 @@ const AdminDashboard = () => {
     return <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"><FiXCircle /> Inactive</span>;
   };
 
-  // Unassigned user count for the alert banner
   const unassignedCount = filteredUsers.filter(u => u.role === 'Unassigned').length;
 
   return (
@@ -91,17 +86,15 @@ const AdminDashboard = () => {
       
       {/* ================= SIDEBAR ================= */}
       <aside className="hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex flex-shrink-0">
-        {/* Logo */}
         <div className="flex h-20 items-center justify-center border-b border-slate-100 px-6">
           <img src={logo} alt="OHC Logo" className="h-14 w-auto object-contain max-w-full" />
         </div>
 
-        {/* Navigation */}
         <div className="flex-1 overflow-y-auto px-4 py-6 text-sm">
           <div className="mb-2 px-2 text-xs font-semibold tracking-wider text-slate-400">CORE</div>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#21408E]"><FiGrid size={18} /> Dashboard</a>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#21408E]"><FiUsers size={18} /> Employees</a>
-          <a href="#" className="mb-6 flex items-center gap-3 rounded-lg bg-[#F0F4FF] px-3 py-2.5 font-medium text-[#21408E]"><FiUserCheck size={18} /> User Management</a>
+          <a href="/dashboard" className="mb-6 flex items-center gap-3 rounded-lg bg-[#F0F4FF] px-3 py-2.5 font-medium text-[#21408E]"><FiUserCheck size={18} /> User Management</a>
 
           <div className="mb-2 px-2 text-xs font-semibold tracking-wider text-slate-400">HEALTH</div>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiFileText size={18} /> Medical Exams</a>
@@ -116,7 +109,7 @@ const AdminDashboard = () => {
           <div className="mb-2 px-2 text-xs font-semibold tracking-wider text-slate-400">OPERATIONS</div>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiUsers size={18} /> Staff & Workforce</a>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiBox size={18} /> Inventory & Assets</a>
-          <a href="#" className="mb-6 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiFolder size={18} /> Documents</a>
+          <a href="/documents" className="mb-6 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#21408E]"><FiFolder size={18} /> Documents</a>
 
           <div className="mb-2 px-2 text-xs font-semibold tracking-wider text-slate-400">INTELLIGENCE</div>
           <a href="#" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-50"><FiPieChart size={18} /> Compliance & Reports</a>
@@ -131,12 +124,9 @@ const AdminDashboard = () => {
           <div className="flex items-center gap-6">
             <button className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50">
               <FiBell size={20} />
-              <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-red-500"></span>
             </button>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-600">
-                RS
-              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-600">RS</div>
               <div className="flex flex-col text-sm">
                 <span className="font-semibold text-slate-800">Rohan Sharma</span>
                 <span className="text-xs text-slate-500">Administrator</span>
@@ -171,7 +161,7 @@ const AdminDashboard = () => {
                 <div className="relative">
                   <button 
                     onClick={() => { setShowRoleMenu(!showRoleMenu); setShowStatusMenu(false); }}
-                    className={`flex items-center gap-2 rounded border px-3 py-2 text-sm font-medium transition-colors ${roleFilter !== 'All' ? 'border-[#21408E] bg-[#F0F4FF] text-[#21408E]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                    className={`flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors ${roleFilter !== 'All' ? 'border-[#21408E] bg-[#F0F4FF] text-[#21408E]' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}
                   >
                     {roleFilter === 'All' ? 'Roles' : roleFilter} <FiChevronDown />
                   </button>
@@ -194,7 +184,7 @@ const AdminDashboard = () => {
                 <div className="relative">
                   <button 
                     onClick={() => { setShowStatusMenu(!showStatusMenu); setShowRoleMenu(false); }}
-                    className={`flex items-center gap-2 rounded border px-3 py-2 text-sm font-medium transition-colors ${statusFilter !== 'All' ? 'border-[#21408E] bg-[#F0F4FF] text-[#21408E]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                    className={`flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors ${statusFilter !== 'All' ? 'border-[#21408E] bg-[#F0F4FF] text-[#21408E]' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}
                   >
                     {statusFilter === 'All' ? 'Status' : statusFilter} <FiChevronDown />
                   </button>
@@ -212,27 +202,25 @@ const AdminDashboard = () => {
                     </div>
                   )}
                 </div>
-
-                <div className="h-6 w-px bg-slate-200 mx-1"></div>
                 
-                {/* Bulk Actions */}
-                <button className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
-                  <FiUserCheck className="text-slate-400" /> Assign Role
+                {/* Bulk Actions with borders and matching colors */}
+                <button className="flex items-center gap-2 rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                  <FiUserCheck className="text-[#21408E]" size={16} /> Assign Role
                 </button>
-                <button className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
-                  <FiCheckCircle className="text-slate-400" /> Activate User
+                <button className="flex items-center gap-2 rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                  <FiCheckCircle className="text-[#21408E]" size={16} /> Activate User
                 </button>
-                <button className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
-                  <FiXCircle className="text-slate-400" /> Deactivate User
+                <button className="flex items-center gap-2 rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                  <FiXCircle className="text-[#21408E]" size={16} /> Deactivate User
                 </button>
                 
                 {/* Clear All Button */}
                 {(searchTerm || roleFilter !== 'All' || statusFilter !== 'All') && (
                   <button 
                     onClick={handleClearAll}
-                    className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                    className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#21408E] hover:underline"
                   >
-                    <FiXCircle /> Clear all
+                    <FiXCircle size={16} /> Clear all
                   </button>
                 )}
               </div>
@@ -251,7 +239,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Unassigned Role Alert - Only show if there are unassigned users matching the current filters */}
+          {/* Unassigned Role Alert */}
           {unassignedCount > 0 && (
             <div className="mb-4 flex items-center justify-between rounded bg-[#FFF8E6] px-4 py-3 text-sm text-[#B45309] border border-[#FEF3C7]">
               <div className="flex items-center gap-2">
@@ -285,7 +273,6 @@ const AdminDashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {/* Mapping over filteredUsers instead of users */}
                   {filteredUsers.length > 0 ? (
                     filteredUsers.map((user, index) => (
                       <tr key={index} className="transition-colors hover:bg-slate-50">
@@ -313,7 +300,9 @@ const AdminDashboard = () => {
                             <button onClick={() => navigate('/user-details')} className="hover:text-[#21408E]">
                               <FiEye size={16} />
                             </button>
-                            <button className="hover:text-[#21408E]"><FiEdit2 size={16} /></button>
+                            <button onClick={() => navigate('/edit-user')} className="hover:text-[#21408E]">
+                              <FiEdit2 size={16} />
+                            </button>
                             <button className="hover:text-red-600"><FiTrash2 size={16} /></button>
                           </div>
                         </td>
